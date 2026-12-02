@@ -11,6 +11,17 @@
    "imgBg": true,
    "imgDark": 0,
    "id": "smx5wzz03hkpcr"
+  },
+  {
+   "type": "guia",
+   "order": 2,
+   "title": "",
+   "duration": 12,
+   "docId": "media/smx5x4gidnzwkk.pdf",
+   "docType": "pdf",
+   "docName": "Guia-para-familias-y-alumnado-2026-2027.pdf",
+   "coverId": "media/smx5x4gs1o6wvw.jpg",
+   "id": "smx5x4ceyrj49i"
   }
  ],
  "cfg": {
@@ -19,5 +30,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-02T09:20:37.223Z"
+ "publishedAt": "2026-12-02T09:23:16.883Z"
 }
