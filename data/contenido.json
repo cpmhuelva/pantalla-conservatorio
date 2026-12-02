@@ -1,10 +1,25 @@
 {
- "slides": [],
+ "slides": [
+  {
+   "type": "concierto",
+   "order": 1,
+   "title": "",
+   "category": "Concierto",
+   "duration": 18,
+   "autoExpire": true,
+   "imageId": "media/smx5x88rd9izlq.jpg",
+   "noHeader": true,
+   "imgBg": true,
+   "imgDark": 0,
+   "program": "W. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40",
+   "id": "smx5x859jtbj2d"
+  }
+ ],
  "cfg": {
   "centerName": "Conservatorio Profesional de Música",
   "colorMode": "marca",
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-02T09:24:21.789Z"
+ "publishedAt": "2026-12-02T09:29:47.574Z"
 }
