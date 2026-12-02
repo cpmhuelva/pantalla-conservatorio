@@ -273,7 +273,7 @@ body.tvmode{overflow:hidden;background:#000}
   <header class="top">
     <div class="brand">
       <h1 id="h-center">Pantalla del Conservatorio</h1>
-      <p>Edita aquí y pulsa «Publicar en la TV»: la pantalla de la entrada se actualiza en uno o dos minutos.</p>
+      <p>Edita aquí y pulsa «Publicar en la TV»: la pantalla de la entrada se actualiza sola en menos de un minuto.</p>
     </div>
     <div class="actions">
       <button class="btn" id="btn-tv" type="button">Probar modo pantalla</button>
@@ -297,7 +297,7 @@ body.tvmode{overflow:hidden;background:#000}
       <section class="panel tvinfo">
         <div class="label">Pantalla de la entrada</div>
         <span>Dirección para el PC de la TV:</span><code id="tv-url" style="word-break:break-all"></code>
-        <span>Muestra solo lo publicado y lo comprueba cada 45 segundos. No necesita iniciar sesión.</span>
+        <span>Muestra solo lo publicado y se actualiza sola: comprueba si hay cambios cada 20 segundos. No hace falta recargar ni iniciar sesión.</span>
         <span>Los documentos y los listados se consultan tocando la pantalla; a los 30 segundos sin tocar vuelve el bucle.</span>
       </section>
       <section class="panel">
@@ -589,9 +589,13 @@ function enter(ctx,t,delay,fn,o){ o=o||{}; var k=ease((t-delay)/(o.d||0.9)); if(
 
 /* ================= medios ================= */
 function createMedia(srcOf){
-  var imgs=new Map(), vids=new Map();
+  var imgs=new Map(), vids=new Map(), tries={};
   return {
-    img:function(id){ if(!id) return null; var e=imgs.get(id); if(!e){ e=new Image(); e.decoding='async'; e.src=srcOf(id); imgs.set(id,e); } return (e.complete && e.naturalWidth)? e : null; },
+    img:function(id){ if(!id) return null; var e=imgs.get(id);
+      /* si una imagen recién publicada aún no está en la web, se reintenta sola cada 15 segundos */
+      if(e && e._bad && Date.now()-e._bad>15000){ imgs.delete(id); e=null; tries[id]=(tries[id]||0)+1; }
+      if(!e){ e=new Image(); e.decoding='async'; var u=srcOf(id); e.onerror=function(){ e._bad=Date.now(); }; e.src=(tries[id] && u && !/^(data|blob):/.test(u))? u+(u.indexOf('?')<0?'?':'&')+'r='+Date.now() : u; imgs.set(id,e); }
+      return (e.complete && e.naturalWidth)? e : null; },
     video:function(id){ if(!id) return null; var v=vids.get(id); if(!v){ v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto'; v.setAttribute('playsinline',''); v.src=srcOf(id); vids.set(id,v); } return v; },
     loaded:function(id,kind){
       if(kind==='video'){ var v=this.video(id); if(v.readyState>=2) return Promise.resolve(v); return new Promise(function(res){ var d=function(){ res(v); }; v.addEventListener('loadeddata',d,{once:true}); v.addEventListener('error',d,{once:true}); setTimeout(d,15000); }); }
@@ -2115,7 +2119,7 @@ $('btn-pub').onclick=async function(){
     if(state.cfg.logoId && map[state.cfg.logoId]) state.cfg.logoId=map[state.cfg.logoId];
     uploads.forEach(function(u){ idbDel(u.id); });
     state.live=p; state.liveKnown=true; state.base=p.publishedAt; saveLocal(); bump(); renderPub(); renderList(); renderEditor();
-    toast('Publicado. La TV lo mostrará en uno o dos minutos, lo que tarda GitHub en actualizar la web.',6500);
+    toast('Publicado. La TV lo mostrará sola en menos de un minuto (las fotos nuevas pueden tardar un par de minutos más).',6500);
   }catch(e){ toast(ghErr(e,step),7000); console.error(e); }
   finally{ publishing=false; b.disabled=false; setB('Publicar en la TV'); }
 };
@@ -2432,13 +2436,31 @@ function startTV(){
   }).catch(function(){ if(cached) setTVData(cached); });
 }
 function tvRemote(cached){
-  var lastTxt=null;
+  /* La TV pregunta a GitHub cada 20 segundos si hay contenido nuevo.
+     Usa la API de GitHub con ETag: si no ha cambiado nada, la respuesta es 304 y no gasta cuota.
+     Así no depende de la caché de la web (que puede tardar varios minutos). */
+  var lastTxt=null, etag=null, g=guessRepo(), useApi=!!g;
   tvMsg('Conectando…','Cargando las pantallas publicadas.');
-  function poll(){ fetch('data/contenido.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(r.status===404) return null; if(!r.ok) throw new Error('http'); return r.text(); })
-    .then(function(t){ if(t===null){ if(!TV.data) tvMsg('Aún no hay nada publicado','Publica el contenido desde el editor; aparecerá aquí en uno o dos minutos.'); return; } if(t!==lastTxt){ lastTxt=t; setTVData(JSON.parse(t)); } })
-    .catch(function(){ if(!TV.data){ if(cached) setTVData(cached); else tvMsg('Sin conexión','Se reintentará automáticamente.'); } }); }
-  poll(); setInterval(poll,45000);
+  function apply(t){ if(t===null){ if(!TV.data) tvMsg('Aún no hay nada publicado','Publica el contenido desde el editor; aparecerá aquí en menos de un minuto.'); return; } if(t!==lastTxt){ lastTxt=t; try{ setTVData(JSON.parse(t)); }catch(err){} } }
+  function viaPages(){ return fetch('data/contenido.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(r.status===404) return null; if(!r.ok) throw new Error('http'); return r.text(); }); }
+  function viaApi(){ var hd={'Accept':'application/vnd.github.raw'}; if(etag) hd['If-None-Match']=etag;
+    return fetch('https://api.github.com/repos/'+g.owner+'/'+g.repo+'/contents/data/contenido.json',{cache:'no-store',headers:hd}).then(function(r){
+      if(r.status===304) return undefined; if(r.status===404) return null; if(!r.ok){ var er=new Error('api'); er.status=r.status; throw er; }
+      etag=r.headers.get('ETag'); return r.text(); }); }
+  function poll(){
+    var p= useApi? viaApi().catch(function(er){ if(er.status===403||er.status===429){ useApi=false; setTimeout(function(){ useApi=true; etag=null; },15*60000); } return viaPages(); }) : viaPages();
+    p.then(function(t){ if(t!==undefined) apply(t); }).catch(function(){ if(!TV.data){ if(cached) setTVData(cached); else tvMsg('Sin conexión','Se reintentará automáticamente.'); } });
+  }
+  poll(); setInterval(poll,20000);
+  /* si se sube una versión nueva de la aplicación (index.html), la TV se recarga sola cuando nadie la está usando */
+  if(g){ var appTag=null, pending=false;
+    var checkApp=function(){ var hd={'Accept':'application/vnd.github.raw'}; if(appTag) hd['If-None-Match']=appTag;
+      fetch('https://api.github.com/repos/'+g.owner+'/'+g.repo+'/contents/index.html',{cache:'no-store',headers:hd}).then(function(r){ if(r.status===304||!r.ok) return; var tg=r.headers.get('ETag'); if(appTag && tg && tg!==appTag && !pending){ pending=true; setTimeout(reloadWhenIdle,180000); } appTag=tg; }).catch(function(){}); };
+    checkApp(); setInterval(checkApp,5*60000); }
+  /* recarga de seguridad cada madrugada */
+  setInterval(function(){ var d=new Date(); if(d.getHours()===5 && d.getMinutes()<2 && performance.now()>3600000) reloadWhenIdle(); },60000);
 }
+function reloadWhenIdle(){ if(TV.ui){ setTimeout(reloadWhenIdle,30000); return; } location.reload(); }
 function clockStr(){ var d=new Date(), M=R.MONTHS, D=R.DAYS; return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'  ·  '+D[d.getDay()]+' '+d.getDate()+' de '+M[d.getMonth()]; }
 function tvSize(){ var c=$('tv-c'), dpr=Math.min(1.5,window.devicePixelRatio||1), w=innerWidth, h=innerHeight, cw=w, ch=w*9/16; if(ch>h){ ch=h; cw=h*16/9; }
   c.style.width=cw+'px'; c.style.height=ch+'px'; c.style.left=(w-cw)/2+'px'; c.style.top=(h-ch)/2+'px'; c.width=Math.round(cw*dpr); c.height=Math.round(ch*dpr); }
