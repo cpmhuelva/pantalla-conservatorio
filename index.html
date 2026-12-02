@@ -140,12 +140,12 @@ body.tvmode{overflow:hidden;background:#000}
   font-family:var(--f-body);font-size:calc(var(--u)*1.25)}
 #tv button{font:inherit;color:inherit;border:0;background:none;cursor:none;padding:0;text-align:left}
 #tv-c{position:absolute;display:block}
-#tv-hint{position:absolute;top:calc(var(--u)*2.4);right:calc(var(--u)*2.6);display:flex;align-items:center;gap:calc(var(--u)*1);padding:calc(var(--u)*.7) calc(var(--u)*1.7) calc(var(--u)*.7) calc(var(--u)*.7);border-radius:999px;background:rgba(3,24,46,.82);color:#fff;font-weight:600;font-size:calc(var(--u)*1.3);letter-spacing:.01em;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 10px 30px rgba(0,0,0,.35);pointer-events:none;animation:hintIn .8s ease both}
+#tv-hint{position:absolute;bottom:calc(var(--u)*2.4);right:calc(var(--u)*2.6);display:flex;align-items:center;gap:calc(var(--u)*1);padding:calc(var(--u)*.7) calc(var(--u)*1.7) calc(var(--u)*.7) calc(var(--u)*.7);border-radius:999px;background:rgba(3,24,46,.82);color:#fff;font-weight:600;font-size:calc(var(--u)*1.3);letter-spacing:.01em;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 10px 30px rgba(0,0,0,.35);pointer-events:none;animation:hintIn .8s ease both}
 #tv-hint .hand{width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%;background:#ffffff;display:grid;place-items:center;position:relative;flex:none}
 #tv-hint .hand svg{width:58%;height:58%}
 #tv-hint .hand::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #ffffff;animation:ping 1.8s ease-out infinite}
 @keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(2);opacity:0}}
-@keyframes hintIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes hintIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #tv-msg{position:absolute;inset:0;display:grid;place-items:center;background:var(--tv-bg);text-align:center;padding:calc(var(--u)*6);font-size:calc(var(--u)*1.6);color:var(--tv-muted)}
 #tv-msg b{display:block;font-family:var(--f-display);font-weight:600;font-size:calc(var(--u)*3.4);color:var(--tv-ink);margin-bottom:calc(var(--u)*1)}
 
@@ -489,6 +489,7 @@ function buildTimeline(slides, now, vdur, force, cfg){
   slides.forEach(function(s){
     if(!force && !visibility(s,now).ok) return;
     var dur=Math.max(4, Math.min(600, +s.duration||10));
+    if(s.type==='concierto' && String(s.program||'').trim()){ var stt=splitTimes({slide:s}); dur=Math.min(600,stt.a+stt.b+3.4); }
     if(s.type==='guia'){ if(force||s.inLoop) out.push({slide:s,page:0,pages:1,dur:dur}); return; }
     if(s.type==='galeria'){ var np2=(s.photos||[]).length; if(!np2 && !force) return; out.push({slide:s,page:0,pages:1,dur:Math.max(6,np2*galPer(s)+1)}); return; }
     if(s.type==='listado'){
@@ -1502,10 +1503,13 @@ function overlayExtras(ctx,it,t,P,env,sp){
 /* ================= conciertos en dos tiempos: a mitad de tiempo, el cartel se va a la izquierda y el programa entra por la derecha ================= */
 var splitBuf=null;
 function getSplitBuf(W,H){ if(!splitBuf || splitBuf.width!==W || splitBuf.height!==H){ splitBuf=document.createElement('canvas'); splitBuf.width=W; splitBuf.height=H; } return splitBuf; }
-function hasSplit(it){ return it.slide.type==='concierto' && it.design!=='programa' && info(it.slide).prog.length>0 && it.dur>=8; }
+function splitTimes(it){ var s=it.slide, d=+s.duration||18, half=Math.max(4,Math.round(d/2)); return {a:Math.max(3,+s.posterSecs||half), b:Math.max(3,+s.progSecs||half)}; }
+/* entra el programa tras los segundos del cartel y sale (con transición) al terminar los segundos del programa */
+function splitAmt(it,t){ var st=splitTimes(it); return Math.max(0, eio((t-st.a)/1.1) - eio((t-(st.a+1.1+st.b))/1.1)); }
+function hasSplit(it){ return it.slide.type==='concierto' && it.design!=='programa' && info(it.slide).prog.length>0; }
 function lerp(a,b,k){ return a+(b-a)*k; }
 function drawSplit(ctx,it,t,P,env,fn,p){
-  var W=ctx.canvas.width, H=ctx.canvas.height, B=getSplitBuf(W,H), bx=B.getContext('2d'), half=it.dur/2;
+  var W=ctx.canvas.width, H=ctx.canvas.height, B=getSplitBuf(W,H), bx=B.getContext('2d'), half=splitTimes(it).a;
   bx.setTransform(W/DW,0,0,H/DH,0,0); bx.globalAlpha=1; bx.globalCompositeOperation='source-over'; bx.textAlign='left'; bx.textBaseline='alphabetic'; ls(bx,0); if('filter' in bx) bx.filter='none';
   bx.save(); fn(bx,it,t,P,Object.assign({},env,{headerAlpha:1-p,hits:null})); bx.restore();
   bgGrad(ctx,P); brandBg(ctx,{slide:{id:it.slide.id+'-p'}},t-half+1.5,P,{a:.12});
@@ -1513,7 +1517,8 @@ function drawSplit(ctx,it,t,P,env,fn,p){
   var x=lerp(0,96,p), w=lerp(DW,1060,p), hh=w*9/16, y=lerp(0,(DH-596)/2+20,p), r=20*p;
   ctx.save(); ctx.shadowColor='rgba(0,0,0,'+(0.45*p)+')'; ctx.shadowBlur=70*p; ctx.shadowOffsetY=24*p; ctx.fillStyle=P.bg; rrect(ctx,x,y,w,hh,r); ctx.fill(); ctx.restore();
   ctx.save(); rrect(ctx,x,y,w,hh,r); ctx.clip(); ctx.drawImage(B,x,y,w,hh); ctx.restore();
-  // panel del programa
+  // panel del programa (aparece y se va con el reparto)
+  ctx.save(); ctx.globalAlpha*=clamp01((p-0.45)/0.5); ctx.translate((1-p)*90,0);
   var I=info(it.slide), px=1250, pw=DW-px-100, top=250, bottom=1000, lt=t-half;
   var items=I.prog.map(splitWork), z=38, lay=null;
   for(; z>=20; z-=2){
@@ -1539,6 +1544,7 @@ function drawSplit(ctx,it,t,P,env,fn,p){
     },{x:60,y:0});
   });
   if(fitRows.length<lay.length) enter(ctx,lt,0.6+fitRows.length*0.12,function(){ setFont(ctx,400,z*0.9,F.body,'italic'); ctx.fillStyle=P.muted; ctx.fillText('y '+(lay.length-fitRows.length)+' obra'+(lay.length-fitRows.length>1?'s':'')+' más',px,bottom+z*0.6); });
+  ctx.restore();
   progressBar(ctx,P,clamp01(t/it.dur));
 }
 
@@ -1553,7 +1559,7 @@ function drawItem(ctx,it,t,env){
     var lum=hexRgb(P.bg).reduce(function(a,b){return a+b;},0)/765; if(lum>0.5 || P===THEMES.naranja) P=THEMES[(env.cfg||{}).colorMode==='variado'?'escena':'marino']; } }
   CUR_BG=bgI;
   try{
-  var sp=hasSplit(it)? eio((t-it.dur/2)/1.1) : 0;
+  var sp=hasSplit(it)? splitAmt(it,t) : 0;
   if(sp>0){ ctx.save(); drawSplit(ctx,it,t,P,env,fn,sp); ctx.restore(); }
   else { ctx.save(); fn(ctx,it,t,P,env); ctx.restore(); }
     if(s0.type==='concierto' && s0.status){ stamp(ctx,P,t,s0.status,lerp(1530,1020,sp),lerp(250,330,sp),lerp(1,0.72,sp)); }
@@ -1640,7 +1646,7 @@ var $=function(id){return document.getElementById(id);};
 
 /* ---------- tipos y campos ---------- */
 var TYPES={
-  concierto:{label:'Concierto',add:'Concierto / evento',fields:['category','title','subtitle','program','date','time','place','price','status','image','autoExpire'],def:{category:'Concierto',duration:18,autoExpire:true},hint:'Si hay programa, a mitad de tiempo el cartel se desplaza a la izquierda y el programa aparece a la derecha (una obra por línea: «Compositor — Obra»). Cada concierto toma un diseño distinto (escenario, programa de mano, cartel, partitura, ondas o teclado) y sus propios colores. Puedes fijarlos abajo, en «Aspecto». Desaparece sola al día siguiente del concierto.'},
+  concierto:{label:'Concierto',add:'Concierto / evento',fields:['category','title','subtitle','program','date','time','place','price','status','image','autoExpire'],def:{category:'Concierto',duration:18,autoExpire:true},hint:'Si hay programa, tras los segundos del cartel este se desplaza a la izquierda y el programa entra por la derecha; al acabar sus segundos, el programa sale y el cartel vuelve. Programa: una obra por línea, «Compositor — Obra». Cada concierto toma un diseño distinto (escenario, programa de mano, cartel, partitura, ondas o teclado) y sus propios colores. Puedes fijarlos abajo, en «Aspecto». Desaparece sola al día siguiente del concierto.'},
   aviso:{label:'Aviso',add:'Aviso',fields:['category','title','body','badge','arrow','arrowLabel'],def:{category:'Aviso',duration:10},hint:'Para comunicados de Secretaría, cambios de horario, plazos de matrícula… La flecha sirve para señalar el tablón de anuncios u otro lugar del edificio.'},
   listado:{label:'Listado',add:'Listado / tabla',fields:['category','title','subtitle','rows','headerRow','touch'],def:{category:'Listado',duration:12,headerRow:true},hint:'En el bucle, si hay más de '+R.ROWS_PER_PAGE+' filas se reparten en páginas. En la pantalla táctil se consulta entero, con buscador. Si solo quieres que se consulte, marca «Ocultar del bucle».'},
   imagen:{label:'Cartel',add:'Cartel / imagen',fields:['image','title','subtitle','fit'],def:{duration:10,fit:'contain'},hint:'Un cartel vertical con título se coloca a la derecha con el texto a la izquierda. Sin título ocupa toda la pantalla.'},
@@ -1665,6 +1671,8 @@ var FIELDS={
   autoConcerts:{label:'Incluir también los conciertos que tengan fecha',kind:'check'},
   photos:{label:'Fotos',kind:'photos'},
   perPhoto:{label:'Segundos por foto',kind:'number',w:'w2'},
+  posterSecs:{label:'Segundos del cartel (imagen y datos)',kind:'number',w:'w3',ph:'9'},
+  progSecs:{label:'Segundos del programa',kind:'number',w:'w3',ph:'9'},
   course:{label:'Curso o nivel',kind:'text',w:'w3',ph:'1.º EE, 3.º EP…'},
   doc:{label:'Documento (PDF o imagen)',kind:'media',media:'doc'},
   touch:{label:'Se puede consultar en la pantalla táctil (con buscador)',kind:'check'},
@@ -1879,7 +1887,7 @@ function renderEditor(){
     if(offs.some(function(k){ return s[k]; })){ var rb=document.createElement('button'); rb.type='button'; rb.className='btn small'; rb.textContent='Devolver todo a su sitio'; rb.onclick=function(){ offs.forEach(function(k){ delete s[k]; }); bump(); persist(s); renderList(); renderEditor(); }; mv.appendChild(rb); }
     form.appendChild(mv); }
   var sep=document.createElement('div'); sep.className='sep label'; sep.textContent='Cuándo y cuánto tiempo'; form.appendChild(sep);
-  ['duration','from','until','hidden'].forEach(function(k){ if(k==='duration' && ((s.type==='video' && s.useVideoLength!==false) || s.type==='galeria')) return; form.appendChild(field(s,k)); });
+  ['duration','from','until','hidden'].forEach(function(k){ if(k==='duration' && ((s.type==='video' && s.useVideoLength!==false) || s.type==='galeria')) return; if(k==='duration' && s.type==='concierto' && String(s.program||'').trim()){ form.appendChild(field(s,'posterSecs')); form.appendChild(field(s,'progSecs')); return; } form.appendChild(field(s,k)); });
 }
 function field(s,k){
   var F=FIELDS[k], lab=typeof F.label==='function'?F.label(s.type):F.label, id='f-'+k;
@@ -1891,7 +1899,7 @@ function field(s,k){
   }
   if(F.kind!=='media'){ var sp2=document.createElement('span'); sp2.textContent=lab; wrap.appendChild(sp2); }
   var inp;
-  if(F.kind==='area'){ inp=document.createElement('textarea'); inp.rows=F.rows||4; if(F.mono) inp.className='mono'; inp.value=s[k]||''; inp.oninput=function(){ changed(inp.value); }; }
+  if(F.kind==='area'){ inp=document.createElement('textarea'); inp.rows=F.rows||4; if(F.mono) inp.className='mono'; inp.value=s[k]||''; inp.oninput=function(){ changed(inp.value); }; if(k==='program') inp.onchange=function(){ renderEditor(); }; }
   else if(F.kind==='select'){ inp=document.createElement('select'); (typeof F.opts==='function'?F.opts(s.type):F.opts).forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; inp.appendChild(op); }); inp.value=s[k]||(typeof F.opts==='function'?'':F.opts[0][0]); inp.onchange=function(){ changed(inp.value); }; }
   else if(F.kind==='items'){ return itemsField(s); }
   else if(F.kind==='photos'){ return photosField(s); }
@@ -1900,7 +1908,7 @@ function field(s,k){
     inp=document.createElement('input'); inp.type='range'; inp.min=F.min; inp.max=F.max; inp.step=F.step; inp.value=s[k]==null?dv:s[k]; out.textContent=inp.value+' %'; wrap.firstChild.appendChild(out);
     inp.style.accentColor='var(--accent)'; inp.oninput=function(){ out.textContent=inp.value+' %'; changed(+inp.value); }; }
   else { inp=document.createElement('input'); inp.type=F.kind; if(F.ph) inp.placeholder=F.ph; if(F.list){ var dl=document.getElementById('dl-'+k)||document.createElement('datalist'); dl.id='dl-'+k; dl.innerHTML=''; Array.from(new Set(state.slides.map(function(x){return (x[k]||'').trim();}).filter(Boolean))).sort().forEach(function(v){ var o=document.createElement('option'); o.value=v; dl.appendChild(o); }); if(!dl.parentNode) document.body.appendChild(dl); inp.setAttribute('list',dl.id); } if(k==='duration'){ inp.min=3; inp.max=600; inp.step=1; }
-    inp.value=s[k]==null?'':s[k]; inp.oninput=function(){ var v=inp.value; if(k==='perPhoto'){ v=v===''?'':Math.max(2,Math.min(30,parseInt(v,10)||4)); } if(k==='duration'){ v=v===''?'':Math.max(3,Math.min(600,parseInt(v,10)||10)); } changed(v); }; }
+    inp.value=s[k]==null?'':s[k]; inp.oninput=function(){ var v=inp.value; if(k==='perPhoto'){ v=v===''?'':Math.max(2,Math.min(30,parseInt(v,10)||4)); } if(k==='posterSecs'||k==='progSecs'){ v=v===''?'':Math.max(3,Math.min(120,parseInt(v,10)||9)); } if(k==='duration'){ v=v===''?'':Math.max(3,Math.min(600,parseInt(v,10)||10)); } changed(v); }; }
   inp.id=id; wrap.appendChild(inp);
   if(F.presets){ var pr=document.createElement('div'); pr.className='presets'; F.presets.concat(['']).forEach(function(tx){ var b=document.createElement('button'); b.type='button'; b.className='btn small'+(tx?'':' ghost'); b.textContent=tx||'Quitar etiqueta'; b.onclick=function(ev){ ev.preventDefault(); inp.value=tx; changed(tx); }; pr.appendChild(b); }); wrap.appendChild(pr); }
   if(k==='perPhoto'){ inp.min=2; inp.max=30; }
