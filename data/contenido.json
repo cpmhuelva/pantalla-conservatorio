@@ -1,34 +1,10 @@
 {
- "slides": [
-  {
-   "type": "concierto",
-   "order": 1,
-   "title": "",
-   "duration": 18,
-   "autoExpire": true,
-   "imageId": "media/smx5x06odsse3w.jpg",
-   "noHeader": true,
-   "imgBg": true,
-   "imgDark": 0,
-   "id": "smx5wzz03hkpcr"
-  },
-  {
-   "type": "guia",
-   "order": 2,
-   "title": "",
-   "duration": 12,
-   "docId": "media/smx5x4gidnzwkk.pdf",
-   "docType": "pdf",
-   "docName": "Guia-para-familias-y-alumnado-2026-2027.pdf",
-   "coverId": "media/smx5x4gs1o6wvw.jpg",
-   "id": "smx5x4ceyrj49i"
-  }
- ],
+ "slides": [],
  "cfg": {
   "centerName": "Conservatorio Profesional de Música",
   "colorMode": "marca",
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-02T09:23:16.883Z"
+ "publishedAt": "2026-12-02T09:24:21.789Z"
 }
