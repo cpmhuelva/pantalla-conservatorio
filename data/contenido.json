@@ -12,6 +12,14 @@
    "imgDark": 0,
    "program": "W. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40",
    "id": "smx5x859jtbj2d"
+  },
+  {
+   "type": "video",
+   "order": 2,
+   "title": "",
+   "duration": 15,
+   "useVideoLength": true,
+   "id": "smxqia718etlz7"
   }
  ],
  "cfg": {
@@ -20,5 +28,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-02T09:30:27.087Z"
+ "publishedAt": "2026-12-16T19:17:58.356Z"
 }
