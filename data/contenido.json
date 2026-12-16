@@ -14,14 +14,12 @@
    "id": "smx5x859jtbj2d"
   },
   {
-   "type": "listado",
-   "order": 2,
-   "title": "",
-   "category": "Listado",
-   "duration": 12,
-   "headerRow": true,
-   "rows": "rtretretr\nertret\nertretre\ntertretertre\ntretreterter",
-   "id": "smxqiu6l0dlltb"
+   "type": "aviso",
+   "order": 3,
+   "title": "cxvxvcxx",
+   "category": "Aviso",
+   "duration": 10,
+   "id": "smxqj2abzzlsw1"
   }
  ],
  "cfg": {
@@ -30,5 +28,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-16T19:26:40.747Z"
+ "publishedAt": "2026-12-16T19:33:06.576Z"
 }
