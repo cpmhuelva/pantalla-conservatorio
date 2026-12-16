@@ -14,12 +14,14 @@
    "id": "smx5x859jtbj2d"
   },
   {
-   "type": "video",
+   "type": "listado",
    "order": 2,
    "title": "",
-   "duration": 15,
-   "useVideoLength": true,
-   "id": "smxqia718etlz7"
+   "category": "Listado",
+   "duration": 12,
+   "headerRow": true,
+   "rows": "rtretretr\nertret\nertretre\ntertretertre\ntretreterter",
+   "id": "smxqiu6l0dlltb"
   }
  ],
  "cfg": {
@@ -28,5 +30,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-16T19:25:25.689Z"
+ "publishedAt": "2026-12-16T19:26:40.747Z"
 }
