@@ -537,7 +537,7 @@ function buildTimeline(slides, now, vdur, force, cfg){
     if(!force && !visibility(s,now).ok) return;
     var dur=Math.max(4, Math.min(600, +s.duration||10));
     if(s.type==='concierto' && String(s.program||'').trim()){ var stt=splitTimes({slide:s}); dur=Math.min(600,stt.a+stt.b+3.4); }
-    if(s.type==='guia'){ if(force||s.inLoop) out.push({slide:s,page:0,pages:1,dur:dur}); return; }
+    if(s.type==='guia'){ if(force||s.inLoop!==false) out.push({slide:s,page:0,pages:1,dur:dur}); return; }
     if(s.type==='galeria'){ var np2=(s.photos||[]).length; if(!np2 && !force) return; out.push({slide:s,page:0,pages:1,dur:Math.max(6,np2*galPer(s)+1)}); return; }
     if(s.type==='listado'){
       var n=Math.max(1, Math.ceil(listRows(s).rows.length/ROWS_PER_PAGE));
@@ -1746,7 +1746,7 @@ var TYPES={
   video:{label:'Vídeo',add:'Vídeo',fields:['video','title','subtitle','useVideoLength'],def:{duration:15,useVideoLength:true},hint:'MP4 o WebM de hasta 20 MB. Se reproduce sin sonido (en una entrada es lo habitual).'},
   galeria:{label:'Galería',add:'Galería de fotos',fields:['category','title','subtitle','photos','perPhoto'],def:{category:'Galería',perPhoto:4},hint:'Sube varias fotos (por ejemplo, de un concierto) y irán pasando una tras otra, cada una con su pie de foto si lo escribes. La duración se calcula sola: número de fotos × segundos por foto.'},
   agenda:{label:'Agenda',add:'Agenda',fields:['category','title','items','autoConcerts'],def:{category:'Agenda',title:'Próximas citas',duration:14},hint:'Escribe las citas a mano (audiciones, reuniones, plazos…) y, si quieres, añade también los conciertos con fecha. Se ordenan solas, desaparecen cuando pasa su fecha y, si hay más de cinco, se reparten en páginas.'},
-  guia:{label:'Documento',add:'Documento / guía (PDF)',fields:['title','dept','teacher','course','desc','doc','inLoop'],def:{duration:12},hint:'Documentos para alumnado y familias (guías, normas, calendarios, impresos…). Se consultan tocando la pantalla, en «Documentos», y se pueden ampliar y mover con los dedos. Si marcas «Anunciar también en el bucle», sale además en la presentación con una invitación a tocar.'}
+  guia:{label:'Documento',add:'Documento / guía (PDF)',fields:['title','dept','teacher','course','desc','doc','inLoop'],def:{duration:12},hint:'Documentos para alumnado y familias (guías, normas, calendarios, impresos…). Se consultan tocando la pantalla, en «Documentos», y se pueden ampliar y mover con los dedos. Además sale en la presentación con su propio diseño (portada, ficha, libro o tipográfico) y una invitación a tocar; si no lo quieres en la presentación, desmarca «Mostrarlo también en la presentación». Se consulta, pero no se puede descargar desde la pantalla.'}
 };
 var ORDER=['concierto','aviso','listado','guia','imagen','galeria','video','agenda'];
 var FIELDS={
@@ -1755,7 +1755,7 @@ var FIELDS={
   dept:{label:'Categoría',kind:'text',w:'w3',ph:'Matrícula, Normas, Calendario, Pruebas de acceso…',list:true},
   teacher:{label:'Dirigido a',kind:'text',w:'w3',ph:'Alumnado y familias'},
   desc:{label:'Descripción breve',kind:'text'},
-  inLoop:{label:'Anunciar también en el bucle de la presentación (con invitación a tocar)',kind:'check'},
+  inLoop:{label:'Mostrarlo también en la presentación con su diseño (con invitación a tocar)',kind:'check'},
   status:{label:'Sello destacado',kind:'select',w:'w3',opts:[['','Ninguno'],['Aplazado','Aplazado'],['Cancelado','Cancelado'],['Entradas agotadas','Entradas agotadas'],['Aforo completo','Aforo completo'],['Últimas entradas','Últimas entradas'],['Cambio de lugar','Cambio de lugar'],['Cambio de hora','Cambio de hora'],['Estreno','Estreno'],['Entrada libre','Entrada libre']]},
   badge:{label:'Etiqueta destacada',kind:'text',ph:'Escribe una o elige de abajo',presets:['No es posible consultar en pantalla','Entrada libre hasta completar aforo','Recogida de invitaciones en Conserjería','Nuevo','Actualizado','Consulta los listados en el tablón de anuncios','Más información en Secretaría','Información en la web del centro','Pide cita previa en Conserjería','Plazo abierto','Último día de plazo']},
   arrow:{label:'Flecha',kind:'select',w:'w3',opts:[['','Sin flecha'],['derecha','→ Derecha'],['izquierda','← Izquierda'],['arriba','↑ Arriba'],['abajo','↓ Abajo'],['arriba-derecha','↗ Arriba a la derecha'],['arriba-izquierda','↖ Arriba a la izquierda'],['abajo-derecha','↘ Abajo a la derecha'],['abajo-izquierda','↙ Abajo a la izquierda']]},
@@ -1924,7 +1924,7 @@ function renderList(){
     var parts=[TYPES[s.type]?TYPES[s.type].label:s.type];
     if(s.type==='concierto' && s.date){ var d=R.parseDate(s.date); if(d) parts.push(R.shortDate(d)); }
     if(s.type==='listado'){ var n=R.listRows(s).rows.length; parts.push(n+' filas'); if(s.touch!==false) parts.push('consultable'); }
-    if(s.type==='guia'){ if(s.dept) parts.push(s.dept); if(s.inLoop) parts.push('en el bucle'); }
+    if(s.type==='guia'){ if(s.dept) parts.push(s.dept); if(s.inLoop===false) parts.push('solo en consulta'); }
     if(s.type==='galeria') parts.push((s.photos||[]).length+' fotos');
     if(s.type==='agenda') parts.push((s.items||[]).filter(function(e){return e.title||e.date;}).length+' citas');
     if(s.type!=='guia') parts.push(s.type==='video'&&s.useVideoLength!==false&&s.videoId&&vdur(s.videoId)? Math.round(vdur(s.videoId))+' s' : (s.duration||10)+' s');
@@ -1969,7 +1969,7 @@ function renderEditor(){
   var p=document.createElement('p'); p.className='hint'; p.textContent=T.hint; E.appendChild(p);
   var form=document.createElement('div'); form.className='form'; E.appendChild(form);
   T.fields.forEach(function(k){ form.appendChild(field(s,k)); });
-  if(s.type==='guia' && !s.inLoop){ var sg=document.createElement('div'); sg.className='sep label'; sg.textContent='Disponibilidad'; form.appendChild(sg); ['from','until','hidden'].forEach(function(k){ form.appendChild(field(s,k)); }); return; }
+  if(s.type==='guia' && s.inLoop===false){ var sg=document.createElement('div'); sg.className='sep label'; sg.textContent='Disponibilidad'; form.appendChild(sg); ['from','until','hidden'].forEach(function(k){ form.appendChild(field(s,k)); }); return; }
   var sepA=document.createElement('div'); sepA.className='sep label'; sepA.textContent='Aspecto'; form.appendChild(sepA);
   ((R.DESIGNS[s.type]||[]).length>1?['design','theme','transition','noHeader']:['theme','transition','noHeader']).forEach(function(k){ form.appendChild(field(s,k)); });
   if(s.type!=='aviso'){ ['badge','arrow','arrowLabel'].forEach(function(k){ form.appendChild(field(s,k)); }); }
@@ -1988,7 +1988,7 @@ function field(s,k){
   var wrap=document.createElement(F.kind==='media'?'div':'label'); wrap.className='f '+(F.w||'')+(F.kind==='check'?' check':'');
   function changed(v){ if(v===''||v===null) delete s[k]; else s[k]=v; if(s.example && k!=='hidden') delete s.example; bump(); persist(s); renderList(); if(k==='useVideoLength'||k==='imgBg'||k==='inLoop'||k==='arrow') renderEditor(); }
   if(F.kind==='check'){
-    var c=document.createElement('input'); c.type='checkbox'; c.id=id; c.checked= ['autoExpire','useVideoLength','touch','autoConcerts'].indexOf(k)>=0? s[k]!==false : !!s[k];
+    var c=document.createElement('input'); c.type='checkbox'; c.id=id; c.checked= ['autoExpire','useVideoLength','touch','autoConcerts','inLoop'].indexOf(k)>=0? s[k]!==false : !!s[k];
     c.onchange=function(){ changed(c.checked); }; wrap.appendChild(c); var sp=document.createElement('span'); sp.textContent=lab; sp.style.fontWeight='500'; wrap.appendChild(sp); return wrap;
   }
   if(F.kind!=='media'){ var sp2=document.createElement('span'); sp2.textContent=lab; wrap.appendChild(sp2); }
@@ -2584,7 +2584,7 @@ function tvFrame(now){
   var plan=L.items.length? R.planAt(L,TV.gt) : null;
   TV.vids=R.syncVideos(plan,false,media,TV.vids);
   R.drawFrame(tvCtx,plan,{cfg:tvCfg(),media:media,now:new Date(),clock:false});
-  var own=!!(plan && ((plan.b||plan.a).it.slide.type==='docsidx')), hn=$('tv-hint'); if(hn && hn._own!==own){ hn._own=own; hn.style.visibility=own?'hidden':''; }
+  var own=!!(plan && (/^(docsidx|guia)$/.test((plan.b||plan.a).it.slide.type))), hn=$('tv-hint'); if(hn && hn._own!==own){ hn._own=own; hn.style.visibility=own?'hidden':''; }
 }
 
 /* ---------- entrar / salir del modo consulta ---------- */
@@ -2641,7 +2641,7 @@ function tvNav(){
   $('tv-nav').innerHTML=items.map(function(i){ return '<button type="button" class="nv" data-sec="'+i[0]+'" aria-current="'+(TV.sec===i[0])+'"><span class="ic">'+i[2]+'</span><span>'+i[1]+'</span>'+(c[i[0]]!==''?'<span class="ct">'+c[i[0]]+'</span>':'<span></span>')+'</button>'; }).join('')+
     '<div class="nv-foot">Si no tocas nada durante '+(TV.sec==='web'?'2 minutos':IDLE_LIMIT+' segundos')+', vuelve sola la presentación.</div>';
 }
-function tvWebUrl(){ var u=String(tvCfg().webUrl||'').trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u='https://'+u; return u.replace(/^http:\/\//i,'https://'); }
+function tvWebUrl(){ var w=tvCfg().webUrl; var u=String(w==null?'https://www.conservatoriodehuelva.es/':w).trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u='https://'+u; return u.replace(/^http:\/\//i,'https://'); }
 function qrSvg(text){
   try{ var q=qrcode(0,'M'); q.addData(text); q.make(); var n=q.getModuleCount(), d='';
     for(var r=0;r<n;r++) for(var c=0;c<n;c++) if(q.isDark(r,c)) d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z';
