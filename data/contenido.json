@@ -1,10 +1,20 @@
 {
- "slides": [],
+ "slides": [
+  {
+   "type": "concierto",
+   "order": 1,
+   "title": "",
+   "duration": 18,
+   "autoExpire": true,
+   "imageId": "media/smxx4wp6tgigfb.jpg",
+   "id": "smxx4vqp5il655"
+  }
+ ],
  "cfg": {
   "centerName": "Conservatorio Profesional de Música",
   "colorMode": "marca",
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-21T10:29:54.320Z"
+ "publishedAt": "2026-12-21T10:31:04.398Z"
 }
