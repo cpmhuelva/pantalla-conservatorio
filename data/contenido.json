@@ -14,16 +14,6 @@
    "price": "gdfgfd",
    "status": "Aplazado",
    "id": "smxx546xwvkvmy"
-  },
-  {
-   "type": "listado",
-   "order": 5,
-   "title": "",
-   "category": "Listado",
-   "duration": 12,
-   "headerRow": true,
-   "rows": "kljklkjl\njklkjl\njklj\nljlj\nl",
-   "id": "smxx63qid1fmkj"
   }
  ],
  "cfg": {
@@ -32,5 +22,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-21T11:05:09.289Z"
+ "publishedAt": "2026-12-21T15:38:39.469Z"
 }
