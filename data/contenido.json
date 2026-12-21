@@ -1,10 +1,26 @@
 {
- "slides": [],
+ "slides": [
+  {
+   "type": "concierto",
+   "order": 1,
+   "title": "Concierto Navidad",
+   "duration": 18,
+   "autoExpire": true,
+   "imageId": "media/smxx54gtvddgtw.jpg",
+   "program": "gfhgfhgf\nfghfghfh\nfghfghfg\nfghfgh\n",
+   "date": "2026-12-05",
+   "time": "12:38",
+   "place": "AQuditorio",
+   "price": "gdfgfd",
+   "status": "Aplazado",
+   "id": "smxx546xwvkvmy"
+  }
+ ],
  "cfg": {
   "centerName": "Conservatorio Profesional de Música",
   "colorMode": "marca",
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-21T10:32:27.089Z"
+ "publishedAt": "2026-12-21T10:43:25.445Z"
 }
