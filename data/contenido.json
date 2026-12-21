@@ -16,35 +16,6 @@
    "id": "smxx546xwvkvmy"
   },
   {
-   "type": "aviso",
-   "order": 2,
-   "title": "Suspensión de las clases",
-   "category": "Aviso",
-   "duration": 10,
-   "body": "ahfvjkuqdhfuqhdñfvghq",
-   "design": "alerta",
-   "id": "smxx5rfu4g6jfc"
-  },
-  {
-   "type": "agenda",
-   "order": 3,
-   "title": "Próximas citas",
-   "category": "Agenda",
-   "duration": 14,
-   "id": "smxx5txyq3ib1s"
-  },
-  {
-   "type": "guia",
-   "order": 4,
-   "title": "",
-   "duration": 12,
-   "docId": "media/smxx5x5v980giq.pdf",
-   "docType": "pdf",
-   "docName": "Justificación 17.12.pdf",
-   "coverId": "media/smxx5x60htvaui.jpg",
-   "id": "smxx5wvktpcrob"
-  },
-  {
    "type": "listado",
    "order": 5,
    "title": "",
@@ -61,5 +32,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-21T11:04:45.717Z"
+ "publishedAt": "2026-12-21T11:05:09.289Z"
 }
