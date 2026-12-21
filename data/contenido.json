@@ -4,35 +4,10 @@
    "type": "concierto",
    "order": 1,
    "title": "",
+   "category": "Concierto",
    "duration": 18,
    "autoExpire": true,
-   "imageId": "media/smx5x88rd9izlq.jpg",
-   "noHeader": true,
-   "imgBg": false,
-   "imgDark": 0,
-   "program": "W. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40\nW. A. Mozart — Sinfonía n.º 40",
-   "id": "smx5x859jtbj2d"
-  },
-  {
-   "type": "aviso",
-   "order": 3,
-   "title": "cxvxvcxx",
-   "category": "Aviso",
-   "duration": 10,
-   "id": "smxqj2abzzlsw1"
-  },
-  {
-   "type": "aviso",
-   "order": 5,
-   "title": "Matriculkacionsdff",
-   "category": "Aviso",
-   "duration": 10,
-   "body": "fdgdfdg\ndgdfg\ndgdfg",
-   "arrow": "abajo-izquierda",
-   "arrowLabel": "Consulta aquí",
-   "design": "panel",
-   "transition": "iris",
-   "id": "smxx4epmjh4zju"
+   "id": "smxx4lcp3u7f9j"
   }
  ],
  "cfg": {
@@ -41,5 +16,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-21T10:20:10.047Z"
+ "publishedAt": "2026-12-21T10:28:22.336Z"
 }
