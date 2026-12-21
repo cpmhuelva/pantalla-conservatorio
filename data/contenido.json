@@ -24,6 +24,25 @@
    "body": "ahfvjkuqdhfuqhdñfvghq",
    "design": "alerta",
    "id": "smxx5rfu4g6jfc"
+  },
+  {
+   "type": "agenda",
+   "order": 3,
+   "title": "Próximas citas",
+   "category": "Agenda",
+   "duration": 14,
+   "id": "smxx5txyq3ib1s"
+  },
+  {
+   "type": "guia",
+   "order": 4,
+   "title": "",
+   "duration": 12,
+   "docId": "media/smxx5x5v980giq.pdf",
+   "docType": "pdf",
+   "docName": "Justificación 17.12.pdf",
+   "coverId": "media/smxx5x60htvaui.jpg",
+   "id": "smxx5wvktpcrob"
   }
  ],
  "cfg": {
@@ -32,5 +51,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-21T10:55:43.210Z"
+ "publishedAt": "2026-12-21T10:59:20.350Z"
 }
