@@ -14,6 +14,17 @@
    "price": "gdfgfd",
    "status": "Aplazado",
    "id": "smxx546xwvkvmy"
+  },
+  {
+   "type": "guia",
+   "order": 2,
+   "title": "",
+   "duration": 12,
+   "docId": "media/smxxfztd64jcl2.pdf",
+   "docType": "pdf",
+   "docName": "Partitura sin título.pdf",
+   "coverId": "media/smxxfzthet5ppa.jpg",
+   "id": "smxxfycry7icbj"
   }
  ],
  "cfg": {
@@ -22,5 +33,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-21T15:38:39.469Z"
+ "publishedAt": "2026-12-21T15:41:24.218Z"
 }
