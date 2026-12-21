@@ -24,6 +24,7 @@
    "docType": "pdf",
    "docName": "Partitura sin título.pdf",
    "coverId": "media/smxxfzthet5ppa.jpg",
+   "addedAt": "2026-12-21T15:57:19.097Z",
    "id": "smxxfycry7icbj"
   }
  ],
@@ -31,7 +32,11 @@
   "centerName": "Conservatorio Profesional de Música",
   "colorMode": "marca",
   "logoId": null,
-  "showMark": true
+  "showMark": true,
+  "docsIndex": true,
+  "autoAgenda": true,
+  "webUrl": "https://www.conservatoriodehuelva.es/",
+  "webMode": "dentro"
  },
- "publishedAt": "2026-12-21T15:41:24.218Z"
+ "publishedAt": "2026-12-21T15:57:29.293Z"
 }
