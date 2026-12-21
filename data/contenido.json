@@ -43,6 +43,16 @@
    "docName": "Justificación 17.12.pdf",
    "coverId": "media/smxx5x60htvaui.jpg",
    "id": "smxx5wvktpcrob"
+  },
+  {
+   "type": "listado",
+   "order": 5,
+   "title": "",
+   "category": "Listado",
+   "duration": 12,
+   "headerRow": true,
+   "rows": "kljklkjl\njklkjl\njklj\nljlj\nl",
+   "id": "smxx63qid1fmkj"
   }
  ],
  "cfg": {
@@ -51,5 +61,5 @@
   "logoId": null,
   "showMark": true
  },
- "publishedAt": "2026-12-21T11:02:51.005Z"
+ "publishedAt": "2026-12-21T11:04:45.717Z"
 }
